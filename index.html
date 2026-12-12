@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TVoid | Acceso al sistema</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #080c12;
+            font-family: Consolas, monospace;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .principal {
+            width: 850px;
+            min-height: 480px;
+            display: flex;
+            border: 1px solid #263a36;
+            background: #0e1519;
+            box-shadow: 0 0 40px rgba(0,255,140,0.08);
+        }
+
+        .lateral {
+            width: 42%;
+            background: #101f20;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid #263a36;
+        }
+
+        .logo {
+            color: #00e58b;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 5px;
+        }
+
+        .lateral h2 {
+            font-size: 30px;
+            line-height: 1.3;
+            color: white;
+        }
+
+        .lateral p {
+            color: #8ba99e;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .estado {
+            color: #00e58b;
+            font-size: 12px;
+            border-top: 1px solid #263a36;
+            padding-top: 15px;
+        }
+
+        .formulario {
+            width: 58%;
+            padding: 55px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .etiqueta {
+            color: #00e58b;
+            font-size: 11px;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 27px;
+            margin: 0 0 10px;
+        }
+
+        .subtitulo {
+            color: #71817d;
+            font-size: 13px;
+            margin-bottom: 35px;
+        }
+
+        label {
+            display: block;
+            color: #a5b9b1;
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        input {
+            width: 100%;
+            background: #080f12;
+            border: 1px solid #344941;
+            padding: 14px;
+            color: #00e58b;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            margin-bottom: 24px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #00e58b;
+            box-shadow: 0 0 10px rgba(0,229,139,0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #00e58b;
+            border: none;
+            color: #07130e;
+            font-family: Consolas, monospace;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #8affc9;
+            box-shadow: 0 0 20px rgba(0,229,139,0.2);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .alternar {
+            margin-top: 15px;
+            background: transparent;
+            border: 1px solid #344941;
+            color: #00e58b;
+        }
+
+        .alternar:hover {
+            background: #101f20;
+        }
+
+        #mensaje {
+            font-size: 12px;
+            min-height: 18px;
+            margin-top: 20px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .pie {
+            color: #465a53;
+            font-size: 10px;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 650px) {
+            .principal {
+                flex-direction: column;
+            }
+
+            .lateral,
+            .formulario {
+                width: 100%;
+            }
+
+            .lateral {
+                min-height: 190px;
+                padding: 25px;
+            }
+
+            .lateral h2 {
+                font-size: 22px;
+                margin-bottom: 5px;
+            }
+
+            .formulario {
+                padding: 35px 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="principal">
+
+    <div class="lateral">
+
+        <div class="logo">TVoid.</div>
+
+        <div>
+            <h2>Acceso al sistema Multivacío.</h2>
+
+            <p>
+                Plataforma de identificación y acceso
+                para usuarios autorizados.
+            </p>
+        </div>
+
+        <div class="estado">
+            ● SISTEMA DISPONIBLE
+        </div>
+
+    </div>
+
+    <div class="formulario">
+
+        <div class="etiqueta">IDENTIFICACIÓN // TVOID</div>
+
+        <h1 id="titulo">Iniciar sesión</h1>
+
+        <p class="subtitulo" id="subtitulo">
+            Introduce tus credenciales para continuar.
+        </p>
+
+        <form id="loginForm">
+
+            <label for="usuario">CORREO ELECTRÓNICO</label>
+
+            <input
+                type="email"
+                id="usuario"
+                placeholder="usuario@correo.com"
+                required
+                autocomplete="email"
+                autocapitalize="none"
+                spellcheck="false"
+            >
+
+            <label for="password">CONTRASEÑA</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="********"
+                required
+                minlength="6"
+                autocomplete="current-password"
+            >
+
+            <button type="submit" id="boton">
+                [ ACCEDER AL SISTEMA ]
+            </button>
+
+        </form>
+
+        <button class="alternar" id="alternar" type="button">
+            CREAR UNA CUENTA
+        </button>
+
+        <p id="mensaje" role="status" aria-live="polite"></p>
+
+        <div class="pie">
+            TVOID SYSTEM // MULTIVERSAL ACCESS
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// ========================================
+// CONEXIÓN CON SUPABASE
+// ========================================
+
+const SUPABASE_URL =
+    "https://spvoedyxjauwniowmsuw.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_mwXV6bfdy_ziS2sn8yB2ng_fFmolkTq";
+
+const sb = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// ========================================
+// ELEMENTOS HTML
+// ========================================
+
+const formulario = document.getElementById("loginForm");
+const usuario = document.getElementById("usuario");
+const password = document.getElementById("password");
+const boton = document.getElementById("boton");
+const alternar = document.getElementById("alternar");
+const mensaje = document.getElementById("mensaje");
+const titulo = document.getElementById("titulo");
+const subtitulo = document.getElementById("subtitulo");
+
+let modoRegistro = false;
+
+// ========================================
+// CAMBIAR ENTRE REGISTRO E INICIO
+// ========================================
+
+alternar.addEventListener("click", function() {
+
+    modoRegistro = !modoRegistro;
+
+    mensaje.textContent = "";
+    formulario.reset();
+
+    if (modoRegistro) {
+
+        titulo.textContent = "Crear cuenta";
+
+        subtitulo.textContent =
+            "Registra tu correo y contraseña en TVoid.";
+
+        boton.textContent = "[ REGISTRAR CUENTA ]";
+
+        alternar.textContent = "VOLVER A INICIAR SESIÓN";
+
+        password.autocomplete = "new-password";
+
+    } else {
+
+        titulo.textContent = "Iniciar sesión";
+
+        subtitulo.textContent =
+            "Introduce tus credenciales para continuar.";
+
+        boton.textContent = "[ ACCEDER AL SISTEMA ]";
+
+        alternar.textContent = "CREAR UNA CUENTA";
+
+        password.autocomplete = "current-password";
+
+    }
+
+});
+
+// ========================================
+// TRADUCIR ERRORES DE SUPABASE
+// ========================================
+
+function traducirError(error) {
+
+    const errores = {
+        "User already registered":
+            "Este correo ya está registrado.",
+
+        "Invalid login credentials":
+            "Correo o contraseña incorrectos.",
+
+        "Email not confirmed":
+            "Debes confirmar tu correo electrónico.",
+
+        "Password should be at least 6 characters":
+            "La contraseña debe tener al menos 6 caracteres.",
+
+        "Unable to validate email address":
+            "La dirección de correo no es válida."
+    };
+
+    return errores[error.message] ||
+        error.message ||
+        "Ha ocurrido un error inesperado.";
+}
+
+// ========================================
+// RESTABLECER FORMULARIO
+// ========================================
+
+function volverAInicio() {
+
+    modoRegistro = false;
+
+    titulo.textContent = "Iniciar sesión";
+
+    subtitulo.textContent =
+        "Introduce tus credenciales para continuar.";
+
+    boton.textContent = "[ ACCEDER AL SISTEMA ]";
+
+    alternar.textContent = "CREAR UNA CUENTA";
+
+    password.autocomplete = "current-password";
+
+    password.value = "";
+
+}
+
+// ========================================
+// REGISTRO E INICIO DE SESIÓN
+// ========================================
+
+formulario.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const correo = usuario.value.trim().toLowerCase();
+    const clave = password.value;
+
+    if (clave.length < 6) {
+
+        mensaje.style.color = "#ff5252";
+
+        mensaje.textContent =
+            "La contraseña debe tener al menos 6 caracteres.";
+
+        return;
+
+    }
+
+    boton.disabled = true;
+
+    boton.textContent = "[ PROCESANDO... ]";
+
+    mensaje.style.color = "#00e58b";
+
+    mensaje.textContent = "Conectando con TVoid...";
+
+    try {
+
+        // ========================================
+        // CREAR CUENTA
+        // ========================================
+
+        if (modoRegistro) {
+
+            const { data, error } =
+                await sb.auth.signUp({
+
+                    email: correo,
+
+                    password: clave
+
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            if (data.session) {
+
+                mensaje.style.color = "#00e58b";
+
+                mensaje.textContent =
+                    "Cuenta creada correctamente. Acceso autorizado.";
+
+                window.location.href = "bienvenida.html";
+
+            } else {
+
+                mensaje.style.color = "#00e58b";
+
+                mensaje.textContent =
+                    "Cuenta creada. Revisa tu correo para confirmar el registro.";
+
+                volverAInicio();
+
+            }
+
+        }
+
+        // ========================================
+        // INICIAR SESIÓN
+        // ========================================
+
+        else {
+
+            const { data, error } =
+                await sb.auth.signInWithPassword({
+
+                    email: correo,
+
+                    password: clave
+
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            if (!data.session) {
+
+                throw new Error(
+                    "No se pudo establecer la sesión."
+                );
+
+            }
+
+            mensaje.style.color = "#00e58b";
+
+            mensaje.textContent =
+                "Acceso autorizado. Bienvenido a TVoid.";
+
+            window.location.href = "bienvenida.html";
+
+        }
+
+    } catch (error) {
+
+        mensaje.style.color = "#ff5252";
+
+        mensaje.textContent =
+            "ERROR: " + traducirError(error);
+
+        console.error("Error TVoid:", error);
+
+    } finally {
+
+        boton.disabled = false;
+
+        boton.textContent = modoRegistro
+            ? "[ REGISTRAR CUENTA ]"
+            : "[ ACCEDER AL SISTEMA ]";
+
+    }
+
+});
+
+// ========================================
+// COMPROBAR SESIÓN ACTUAL
+// ========================================
+
+sb.auth.getSession().then(({ data, error }) => {
+
+    if (error) {
+
+        console.error(
+            "Error comprobando sesión:",
+            error
+        );
+
+        return;
+
+    }
+
+    if (data.session) {
+
+        console.log("Sesión TVoid activa.");
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

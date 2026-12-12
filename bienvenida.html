@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TVoid | Bienvenida</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #080c12;
+            color: white;
+            font-family: Consolas, monospace;
+        }
+
+        .panel {
+            width: 100%;
+            max-width: 600px;
+            padding: 45px;
+            background: #0e1519;
+            border: 1px solid #263a36;
+            box-shadow: 0 0 40px rgba(0,255,140,.08);
+        }
+
+        .logo {
+            color: #00e58b;
+            font-size: 30px;
+            font-weight: bold;
+            letter-spacing: 5px;
+        }
+
+        h1 {
+            margin-top: 35px;
+            font-size: 28px;
+        }
+
+        p {
+            color: #8ba99e;
+            line-height: 1.7;
+        }
+
+        .correo {
+            margin: 25px 0;
+            padding: 15px;
+            overflow-wrap: anywhere;
+            background: #080f12;
+            border: 1px solid #344941;
+            color: #00e58b;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 12px;
+            border: none;
+            background: #00e58b;
+            color: #07130e;
+            font-family: Consolas, monospace;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #8affc9;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .secundario {
+            background: transparent;
+            border: 1px solid #344941;
+            color: #00e58b;
+        }
+
+        .secundario:hover {
+            background: #101f20;
+        }
+
+        .peligro {
+            background: #9d2929;
+            color: white;
+        }
+
+        .peligro:hover {
+            background: #c43b3b;
+        }
+
+        #mensaje {
+            min-height: 24px;
+            margin-top: 20px;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .pie {
+            margin-top: 35px;
+            color: #465a53;
+            font-size: 10px;
+        }
+
+        @media (max-width: 500px) {
+            .panel {
+                padding: 28px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="panel">
+
+    <div class="logo">TVoid.</div>
+
+    <h1>¡BIENVENIDO!</h1>
+
+    <p>
+        Has iniciado sesión correctamente.
+        El acceso al sistema Multivacío está autorizado.
+    </p>
+
+    <p>CUENTA ACTUAL:</p>
+
+    <div class="correo" id="correo">
+        Comprobando sesión...
+    </div>
+
+    <button class="secundario" id="cerrar">
+        [ CERRAR SESIÓN ]
+    </button>
+
+    <button class="peligro" id="eliminar">
+        [ ELIMINAR MI CUENTA ]
+    </button>
+
+    <p id="mensaje" role="status" aria-live="polite"></p>
+
+    <div class="pie">
+        TVOID SYSTEM // MULTIVERSAL ACCESS
+    </div>
+
+</div>
+
+<script>
+const SUPABASE_URL =
+    "https://spvoedyxjauwniowmsuw.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_mwXV6bfdy_ziS2sn8yB2ng_fFmolkTq";
+
+const sb = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const correoElemento = document.getElementById("correo");
+const mensaje = document.getElementById("mensaje");
+const botonCerrar = document.getElementById("cerrar");
+const botonEliminar = document.getElementById("eliminar");
+
+let usuarioActual = null;
+
+// Comprobar que existe una sesión
+async function comprobarSesion() {
+    const { data, error } = await sb.auth.getUser();
+
+    if (error || !data.user) {
+        window.location.replace("index.html");
+        return;
+    }
+
+    usuarioActual = data.user;
+    correoElemento.textContent = usuarioActual.email;
+}
+
+comprobarSesion();
+
+// Cerrar sesión
+botonCerrar.addEventListener("click", async () => {
+    botonCerrar.disabled = true;
+    mensaje.style.color = "#00e58b";
+    mensaje.textContent = "Cerrando sesión...";
+
+    const { error } = await sb.auth.signOut();
+
+    if (error) {
+        mensaje.style.color = "#ff5252";
+        mensaje.textContent = "ERROR: " + error.message;
+        botonCerrar.disabled = false;
+        return;
+    }
+
+    window.location.replace("index.html");
+});
+
+// Eliminar cuenta
+botonEliminar.addEventListener("click", async () => {
+
+    if (!usuarioActual) {
+        mensaje.textContent = "No se encontró una cuenta activa.";
+        return;
+    }
+
+    const confirmar = confirm(
+        "¿Estás seguro de eliminar permanentemente tu cuenta? Esta acción no se puede deshacer."
+    );
+
+    if (!confirmar) return;
+
+    const clave = prompt(
+        "Por seguridad, introduce tu contraseña actual:"
+    );
+
+    if (clave === null) return;
+
+    if (!clave) {
+        mensaje.style.color = "#ff5252";
+        mensaje.textContent = "Debes introducir tu contraseña.";
+        return;
+    }
+
+    botonEliminar.disabled = true;
+    botonCerrar.disabled = true;
+
+    mensaje.style.color = "#00e58b";
+    mensaje.textContent = "Verificando identidad...";
+
+    try {
+
+        // Volver a comprobar la contraseña
+        const { error: loginError } =
+            await sb.auth.signInWithPassword({
+                email: usuarioActual.email,
+                password: clave
+            });
+
+        if (loginError) {
+            throw new Error("La contraseña es incorrecta.");
+        }
+
+        mensaje.textContent = "Eliminando cuenta...";
+
+        // Llamar a la única función de eliminación
+        const { data, error } =
+            await sb.functions.invoke("eliminar-cuenta");
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || !data.success) {
+            throw new Error(
+                data?.error || "No se pudo eliminar la cuenta."
+            );
+        }
+
+        // Limpiar la sesión local
+        await sb.auth.signOut({ scope: "local" });
+
+        alert("Tu cuenta ha sido eliminada correctamente.");
+
+        window.location.replace("index.html");
+
+    } catch (error) {
+
+        console.error("Error al eliminar cuenta:", error);
+
+        mensaje.style.color = "#ff5252";
+        mensaje.textContent =
+            "ERROR: " + (error.message || "No se pudo eliminar la cuenta.");
+
+        botonEliminar.disabled = false;
+        botonCerrar.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>
